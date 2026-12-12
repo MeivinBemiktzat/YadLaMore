@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-heebo), Arial, sans-serif;
+  --color-brand-50: #fff7ed;
+  --color-brand-100: #ffedd5;
+  --color-brand-500: #f97316;
+  --color-brand-600: #ea580c;
+  --color-brand-700: #c2410c;
+  --color-ink: #1f2937;
+}
+
+html { font-size: 18px; }
+body { background: #fffdf8; color: var(--color-ink); }
+
+/* Big, obvious focus for keyboard users. */
+:focus-visible { outline: 3px solid var(--color-brand-500); outline-offset: 3px; border-radius: 12px; }
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-lg font-bold transition active:scale-[.98] disabled:opacity-50 disabled:cursor-not-allowed;
+}
+@utility btn-primary { @apply btn bg-brand-500 text-white shadow-md hover:bg-brand-600; }
+@utility btn-secondary { @apply btn bg-white text-ink border-2 border-gray-200 hover:border-brand-500; }
+@utility btn-soft { @apply btn bg-brand-100 text-brand-700 hover:bg-brand-50 border-2 border-brand-100; }
+
+@utility card { @apply rounded-3xl bg-white border border-gray-100 shadow-sm; }
+
+/* The printable A4 page. */
+.paper {
+  @apply bg-white mx-auto shadow-lg rounded-md;
+  width: 100%;
+  max-width: 820px;
+  padding: 48px 56px;
+  font-size: 17px;
+  line-height: 1.7;
+}
+.paper h1 { @apply text-3xl font-extrabold text-center; }
+.paper h2 { @apply text-xl font-bold mt-7 mb-3 pb-1 border-b-2 border-gray-200; }
+.paper .line { border-bottom: 1.5px solid #9ca3af; height: 2.1em; }
+
+/* driver.js — RTL and bigger text. */
+.driver-popover { direction: rtl; font-family: var(--font-sans); max-width: 340px; border-radius: 18px; }
+.driver-popover-title { font-size: 1.15rem !important; font-weight: 800 !important; }
+.driver-popover-description { font-size: 1rem !important; line-height: 1.6; }
+.driver-popover-footer button { font-size: .95rem !important; padding: 6px 14px !important; border-radius: 10px !important; text-shadow: none !important; }
+.driver-popover-navigation-btns { gap: 6px; }
+
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(249,115,22,.55);} 100% { box-shadow: 0 0 0 28px rgba(249,115,22,0);} }
+.pulse-ring { animation: pulse-ring 1.6s infinite; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: #fff !important; font-size: 14px; }
+  .no-print, header, footer, nav { display: none !important; }
+  .print-area { display: block !important; }
+  .print-block { display: block !important; }
+  .paper { box-shadow: none !important; padding: 0 !important; max-width: none; border-radius: 0; }
+  .paper section { break-inside: avoid; }
+  .cards-grid > div { break-inside: avoid; }
+}

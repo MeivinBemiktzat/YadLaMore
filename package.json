@@ -1,0 +1,30 @@
+{
+  "name": "yadlamore",
+  "version": "1.0.0",
+  "description": "יד למורה – אתר AI למורות ולגננות",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MeivinBemiktzat/yadlamore.git"
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "driver.js": "^1.14.0",
+    "idb-keyval": "^6.3.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}
