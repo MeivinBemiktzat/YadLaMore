@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/Icon';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import DocumentView from './DocumentView';
@@ -51,7 +52,7 @@ export default function DocumentStudio({ initialDoc, savedId, onRetry }) {
       setFixOpen(false);
       setInstruction('');
       setCheck(null);
-      flash('תוקן ✔');
+      flash('תוקן');
     });
 
   const addImage = () =>
@@ -69,7 +70,7 @@ export default function DocumentStudio({ initialDoc, savedId, onRetry }) {
   async function save() {
     const rec = await saveItem({ id: saved || undefined, type: 'document', title: doc.title, doc });
     setSaved(rec.id);
-    flash('נשמר בתיקייה שלך 📁');
+    flash('נשמר בתיקייה שלך');
   }
 
   function undo() {
@@ -90,17 +91,17 @@ export default function DocumentStudio({ initialDoc, savedId, onRetry }) {
         <div className="card space-y-3 p-4 lg:sticky lg:top-24">
           <div className="text-lg font-bold">מה עושים עכשיו?</div>
           <button data-tour="save" className="btn-primary w-full" onClick={save} disabled={!!busy}>
-            {saved ? '✔ נשמר — לשמור שוב' : '💾 מעולה, שמרי'}
+            {saved ? <><Icon name="Check" /> נשמר — לשמור שוב</> : <><Icon name="Save" /> מעולה, שמרי</>}
           </button>
           <button data-tour="fix" className="btn-soft w-full" onClick={() => setFixOpen((v) => !v)} disabled={!!busy}>
-            ✏️ תקני לי…
+            <Icon name="Pencil" /> תקני לי…
           </button>
           <div data-tour="print" className="grid grid-cols-2 gap-2">
             <button className="btn-secondary !px-2 !text-base" onClick={printDocument} disabled={!!busy}>
-              🖨️ הדפסה / PDF
+              <Icon name="Printer" /> הדפסה / PDF
             </button>
             <button className="btn-secondary !px-2 !text-base" onClick={() => downloadWord(paperRef.current, doc.title)} disabled={!!busy}>
-              📄 לוורד
+              <Icon name="FileDown" /> לוורד
             </button>
           </div>
           {hasAnswers ? (
@@ -113,28 +114,28 @@ export default function DocumentStudio({ initialDoc, savedId, onRetry }) {
             <summary className="cursor-pointer py-1 font-bold">עוד אפשרויות</summary>
             <div className="mt-2 grid gap-2 pb-2">
               <button className="btn-secondary !text-base" onClick={addImage} disabled={!!busy}>
-                🎨 {doc.image ? 'איור אחר לדף' : 'להוסיף איור לדף'}
+                <Icon name="ImagePlus" /> {doc.image ? 'איור אחר לדף' : 'להוסיף איור לדף'}
               </button>
               {doc.image ? (
                 <button className="btn-secondary !text-base" onClick={() => setDoc(({ image, ...d }) => d)} disabled={!!busy}>
-                  🗑️ להוריד את האיור
+                  <Icon name="ImageMinus" /> להוריד את האיור
                 </button>
               ) : null}
               <button className="btn-secondary !text-base" onClick={runCheck} disabled={!!busy}>
-                🔍 בדיקת טעויות
+                <Icon name="SearchCheck" /> בדיקת טעויות
               </button>
               {history.length ? (
                 <button className="btn-secondary !text-base" onClick={undo} disabled={!!busy}>
-                  ↩️ לבטל את התיקון האחרון
+                  <Icon name="Undo2" /> לבטל את התיקון האחרון
                 </button>
               ) : null}
               {onRetry ? (
                 <button className="btn-secondary !text-base" onClick={onRetry} disabled={!!busy}>
-                  🔄 להתחיל מחדש
+                  <Icon name="RotateCcw" /> להתחיל מחדש
                 </button>
               ) : null}
               <button className="btn-secondary !text-base" onClick={continueWithVoice} disabled={!!busy}>
-                🎤 להמשיך בשיחה קולית
+                <Icon name="Mic" /> להמשיך בשיחה קולית
               </button>
             </div>
           </details>
@@ -143,8 +144,8 @@ export default function DocumentStudio({ initialDoc, savedId, onRetry }) {
 
       {/* Document */}
       <div className="space-y-4">
-        {doc.note ? <div className="no-print rounded-2xl bg-amber-50 px-4 py-3 text-amber-900">💡 {doc.note}</div> : null}
-        {error ? <div className="no-print rounded-2xl bg-red-50 px-4 py-3 text-red-800">⚠️ {error}</div> : null}
+        {doc.note ? <div className="no-print flex items-start gap-2 rounded-2xl bg-amber-50 px-4 py-3 text-amber-900"><Icon name="Lightbulb" /> {doc.note}</div> : null}
+        {error ? <div className="no-print flex items-start gap-2 rounded-2xl bg-red-50 px-4 py-3 text-red-800"><Icon name="TriangleExclamationPoint" /> {error}</div> : null}
 
         {fixOpen ? (
           <div className="no-print card space-y-3 p-4">
@@ -165,7 +166,7 @@ export default function DocumentStudio({ initialDoc, savedId, onRetry }) {
             />
             <div className="flex flex-wrap gap-2">
               <button className="btn-primary" onClick={() => applyFix(instruction)} disabled={!instruction.trim() || !!busy}>
-                ✔ תקני
+                <Icon name="Check" /> תקני
               </button>
               <Dictation onText={(t) => setInstruction((v) => (v ? `${v} ${t}` : t))} />
               <button className="btn-secondary" onClick={() => setFixOpen(false)}>
@@ -177,7 +178,7 @@ export default function DocumentStudio({ initialDoc, savedId, onRetry }) {
 
         {check ? (
           <div className={`no-print rounded-2xl px-4 py-3 ${check.ok ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900'}`}>
-            <div className="font-bold">{check.ok ? '✔ ' : '🔍 '}{check.summary}</div>
+            <div className="flex items-center gap-2 font-bold"><Icon name={check.ok ? 'CircleCheck' : 'SearchCheck'} />{check.summary}</div>
             {check.issues?.length ? (
               <ul className="mt-2 space-y-2">
                 {check.issues.map((it, i) => (
@@ -212,7 +213,7 @@ export default function DocumentStudio({ initialDoc, savedId, onRetry }) {
       </div>
 
       {toast ? (
-        <div className="no-print fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-gray-900 px-6 py-3 text-lg text-white shadow-xl">{toast}</div>
+        <div className="no-print fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-gray-900 px-6 py-3 text-lg text-white shadow-xl"><span className="flex items-center gap-2"><Icon name="CircleCheck" className="text-emerald-400" />{toast}</span></div>
       ) : null}
     </div>
   );

@@ -1,3 +1,4 @@
+import Icon from '@/components/Icon';
 import Link from 'next/link';
 
 export const metadata = { title: 'עזרה · יד למורה' };
@@ -17,15 +18,15 @@ const FAQ = [
 export default function HelpPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-3xl font-extrabold">❓ עזרה והסברים</h1>
-      <div className="card p-5 text-lg">
-        💡 בכל מסך באתר יש כפתור כחול עם סימן שאלה בפינה. לחיצה עליו מראה הסבר עם חיצים על מה שרואים במסך.
+      <h1 className="flex items-center gap-3 text-3xl font-extrabold"><Icon name="CircleQuestionMark" size={34} className="text-sky-600" /> עזרה והסברים</h1>
+      <div className="card flex items-start gap-3 p-5 text-lg">
+        <Icon name="Lightbulb" size={26} className="text-amber-500" /> בכל מסך באתר יש כפתור כחול עם סימן שאלה בפינה. לחיצה עליו מראה הסבר עם חיצים על מה שרואים במסך.
       </div>
       <div className="space-y-3">
         {FAQ.map(([q, a]) => (
           <details key={q} className="card group p-5">
             <summary className="cursor-pointer list-none text-xl font-bold">
-              <span className="ml-2 inline-block transition group-open:rotate-90">◀</span>
+              <span className="ml-2 inline-block transition group-open:-rotate-90"><Icon name="ArrowLeft" size={20} className="inline" /></span>
               {q}
             </summary>
             <p className="mt-3 text-lg leading-relaxed text-gray-700">{a}</p>
@@ -34,7 +35,7 @@ export default function HelpPage() {
       </div>
       <div className="text-center">
         <Link href="/" className="btn-primary">
-          ✨ בואי נתחיל
+          <Icon name="Sparkles" /> בואי נתחיל
         </Link>
       </div>
     </div>

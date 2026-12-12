@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/Icon';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { listItems, deleteItem } from '@/lib/storage';
@@ -6,7 +7,7 @@ import DocumentStudio from './DocumentStudio';
 import ImageStudio from './ImageStudio';
 import VideoStudio from './VideoStudio';
 
-const ICONS = { worksheet: '📝', test: '✅', cards: '🃏', story: '📖', lesson: '📋', image: '🎨', video: '🎬' };
+const ICONS = { worksheet: 'FileText', test: 'ClipboardCheck', cards: 'Layers', story: 'BookOpen', lesson: 'ClipboardList', image: 'Palette', video: 'Clapperboard' };
 
 export default function MyFolder() {
   const [items, setItems] = useState(null);
@@ -29,7 +30,7 @@ export default function MyFolder() {
     return (
       <div>
         <button className="no-print btn-secondary mb-4" onClick={() => { setOpen(null); load(); }}>
-          → חזרה לתיקייה
+          <Icon name="ArrowRight" /> חזרה לתיקייה
         </button>
         {open.type === 'document' ? <DocumentStudio initialDoc={open.doc} savedId={open.id} /> : null}
         {open.type === 'image' ? <ImageStudio initial={open} /> : null}
@@ -40,15 +41,15 @@ export default function MyFolder() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-extrabold">📁 התיקייה שלי</h1>
+      <h1 className="flex items-center gap-3 text-3xl font-extrabold"><Icon name="FolderOpen" size={34} className="text-brand-500" /> התיקייה שלי</h1>
       <p className="text-gray-600">העבודות נשמרות במחשב הזה, בדפדפן הזה. במחשב אחר התיקייה תהיה ריקה.</p>
       {items === null ? <div className="text-gray-500">טוענת…</div> : null}
       {items && !items.length ? (
         <div className="card p-10 text-center">
-          <div className="text-6xl">📭</div>
+          <Icon name="Inbox" size={72} strokeWidth={1.5} className="mx-auto text-gray-400" />
           <div className="mt-3 text-xl">עדיין אין כאן כלום.</div>
           <Link href="/" className="btn-primary mt-5">
-            ✨ להכין משהו ראשון
+            <Icon name="Sparkles" /> להכין משהו ראשון
           </Link>
         </div>
       ) : null}
@@ -62,7 +63,7 @@ export default function MyFolder() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={it.image} alt="" className="h-36 w-full rounded-xl object-cover" />
                 ) : (
-                  <span className="text-5xl">{ICONS[kind] || '📄'}</span>
+                  <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-brand-600"><Icon name={ICONS[kind] || 'FileText'} size={36} /></span>
                 )}
                 <span className="text-lg font-bold">{it.title}</span>
                 <span className="text-sm text-gray-500">{new Date(it.savedAt).toLocaleDateString('he-IL')}</span>
@@ -72,7 +73,7 @@ export default function MyFolder() {
                   פתיחה
                 </button>
                 <button onClick={() => remove(it)} className="flex-1 py-2 text-gray-500 hover:bg-red-50 hover:text-red-700">
-                  🗑️ מחיקה
+                  <span className="inline-flex items-center gap-1"><Icon name="Trash" size={18} /> מחיקה</span>
                 </button>
               </div>
             </div>

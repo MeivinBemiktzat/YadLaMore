@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { GoogleGenAI, Modality } from '@google/genai';
 import DocumentView from '../DocumentView';
@@ -13,7 +14,7 @@ import { printDocument, downloadWord, downloadDataUrl, safeName } from '@/lib/ex
 const STATUS_TEXT = {
   idle: 'לחצי על הכפתור כדי להתחיל לדבר',
   connecting: 'מתחברת…',
-  listening: 'אני מקשיבה 👂 אפשר לדבר',
+  listening: 'אני מקשיבה, אפשר לדבר',
   speaking: 'מדברת…',
   working: 'עובדת על זה…',
   error: 'משהו השתבש',
@@ -157,7 +158,7 @@ export default function LiveAssistant() {
         return { shown_on_screen: true, note: 'התשובה תגיע כשהמורה תלחץ או תדבר.' };
       }
       case 'point_at': {
-        const ok = highlight(TARGETS[args.target] || '', '👇 כאן', args.text || '');
+        const ok = highlight(TARGETS[args.target] || '', 'כאן', args.text || '');
         return ok ? { pointed: true } : { pointed: false, reason: 'הכפתור לא מוצג כרגע במסך' };
       }
       case 'do_action':
@@ -205,7 +206,7 @@ export default function LiveAssistant() {
     if (ws.type === 'document') await saveItem({ type: 'document', title: ws.doc.title, doc: ws.doc });
     else if (ws.type === 'image') await saveItem({ type: 'image', title: ws.description.slice(0, 50), ...ws });
     else if (ws.video) await saveItem({ type: 'video', title: ws.description.slice(0, 50), ...ws });
-    flash('נשמר בתיקייה שלך 📁');
+    flash('נשמר בתיקייה שלך');
   }
 
   const TOOL_LABELS = {
@@ -416,22 +417,22 @@ export default function LiveAssistant() {
             }`}
             aria-label={live ? 'לסיים את השיחה' : 'להתחיל לדבר'}
           >
-            {status === 'connecting' ? '⏳' : live ? '⏹' : '🎤'}
+            {status === 'connecting' ? <Icon name="LoaderCircle" size={56} className="animate-spin" /> : live ? <Icon name="CircleStop" size={56} /> : <Icon name="Mic" size={56} />}
           </button>
           <div className="text-xl font-bold">{busy || STATUS_TEXT[status]}</div>
           {live ? (
             <div className="flex gap-2">
               <button className="btn-secondary !px-4 !py-2 !text-base" onClick={toggleMute}>
-                {muted ? '🔇 המיקרופון כבוי' : '🎙️ להשתיק'}
+                {muted ? <><Icon name="MicOff" /> המיקרופון כבוי</> : <><Icon name="MicOff" /> להשתיק</>}
               </button>
               <button className="btn-secondary !px-4 !py-2 !text-base" onClick={() => playerRef.current?.interrupt()}>
-                🤫 שקט
+                <Icon name="VolumeX" /> שקט
               </button>
             </div>
           ) : (
             <p className="text-gray-600">למשל: ״תכיני לי מבחן לכיתה ג׳ על לוח הכפל, עשר שאלות״</p>
           )}
-          {error ? <div className="w-full rounded-2xl bg-red-50 px-4 py-3 text-right text-red-800">⚠️ {error}</div> : null}
+          {error ? <div className="flex w-full items-start gap-2 rounded-2xl bg-red-50 px-4 py-3 text-right text-red-800"><Icon name="TriangleExclamationPoint" /> {error}</div> : null}
         </div>
 
         <div data-tour="chat" className="card flex min-h-[260px] flex-1 flex-col p-4">
@@ -485,10 +486,10 @@ export default function LiveAssistant() {
             {workspace.type === 'document' ? (
               <>
                 <button data-tour="print" className="btn-secondary !py-2 !text-base" onClick={printDocument}>
-                  🖨️ הדפסה / PDF
+                  <Icon name="Printer" /> הדפסה / PDF
                 </button>
                 <button data-tour="word" className="btn-secondary !py-2 !text-base" onClick={() => downloadWord(paperRef.current, workspace.doc.title)}>
-                  📄 לוורד
+                  <Icon name="FileDown" /> לוורד
                 </button>
                 <label data-tour="answers" className="btn-secondary cursor-pointer !py-2 !text-base">
                   <input type="checkbox" className="h-5 w-5 accent-orange-500" checked={showAnswers} onChange={(e) => setShowAnswers(e.target.checked)} />
@@ -498,16 +499,16 @@ export default function LiveAssistant() {
             ) : null}
             {workspace.type === 'image' ? (
               <button data-tour="download" className="btn-secondary !py-2 !text-base" onClick={() => downloadDataUrl(workspace.image, `${safeName(workspace.description)}.png`)}>
-                ⬇️ הורדת התמונה
+                <Icon name="Download" /> הורדת התמונה
               </button>
             ) : null}
             {workspace.type === 'video' && workspace.video ? (
               <a data-tour="download" className="btn-secondary !py-2 !text-base" href={workspace.video} download="סרטון.mp4">
-                ⬇️ הורדת הסרטון
+                <Icon name="Download" /> הורדת הסרטון
               </a>
             ) : null}
             <button data-tour="save" className="btn-primary !py-2 !text-base" onClick={saveCurrent}>
-              💾 שמירה
+              <Icon name="Save" /> שמירה
             </button>
           </div>
         ) : null}
@@ -520,11 +521,11 @@ export default function LiveAssistant() {
           ) : null}
           {!workspace && !busy ? (
             <div className="card flex h-full min-h-[420px] flex-col items-center justify-center gap-3 p-8 text-center text-gray-500">
-              <div className="text-7xl">🪄</div>
+              <Icon name="WandSparkles" size={72} strokeWidth={1.5} className="text-brand-500" />
               <div className="text-2xl font-bold text-gray-700">כאן תופיע העבודה</div>
               <p className="max-w-md text-lg">ספרי לעוזרת מה צריך — דף עבודה, מבחן, סיפור, תמונה או סרטון — והיא תכין, תראה לך כאן ותתקן לפי מה שתגידי.</p>
               <button className="btn-soft mt-2" onClick={() => startTour('live')}>
-                ❓ איך זה עובד?
+                <Icon name="CircleQuestionMark" /> איך זה עובד?
               </button>
             </div>
           ) : null}
@@ -549,7 +550,7 @@ export default function LiveAssistant() {
         </div>
       </div>
 
-      {toast ? <div className="no-print fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-gray-900 px-6 py-3 text-lg text-white shadow-xl">{toast}</div> : null}
+      {toast ? <div className="no-print fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-gray-900 px-6 py-3 text-lg text-white shadow-xl"><span className="flex items-center gap-2"><Icon name="CircleCheck" className="text-emerald-400" />{toast}</span></div> : null}
     </div>
   );
 }

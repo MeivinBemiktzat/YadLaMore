@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/Icon';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { startTour } from './tour';
@@ -28,7 +29,7 @@ export default function HelpButton() {
       aria-label="עזרה — הסבר על המסך"
       title="עזרה — הסבר על המסך"
     >
-      ?
+      <Icon name="CircleQuestionMark" size={36} />
     </button>
   );
 }

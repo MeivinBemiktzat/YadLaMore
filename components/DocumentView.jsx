@@ -1,5 +1,16 @@
 'use client';
 import { forwardRef } from 'react';
+import { DynamicIcon, iconNames } from 'lucide-react/dynamic';
+import { Check, Square, Star } from 'lucide-react';
+
+const ICON_SET = new Set(iconNames);
+
+/** A picture for an item: a Lucide icon name chosen by the AI. Unknown names are skipped. */
+function ItemIcon({ name, size = 22, className = '' }) {
+  const n = String(name || '').trim().toLowerCase();
+  if (!ICON_SET.has(n)) return null;
+  return <DynamicIcon name={n} size={size} strokeWidth={1.75} className={`inline-block align-[-0.2em] ${className}`} aria-hidden="true" />;
+}
 
 
 // Keep math like "3×4=12" or "8×___=16" left-to-right inside Hebrew text.
@@ -33,7 +44,7 @@ function Lines({ n = 2 }) {
 
 function Answer({ show, children }) {
   if (!show || !children) return null;
-  return <div className="mt-1 rounded-lg bg-emerald-50 px-3 py-1 text-base text-emerald-800">✔ תשובה: <Rich>{children}</Rich></div>;
+  return <div className="mt-1 rounded-lg bg-emerald-50 px-3 py-1 text-base text-emerald-800"><Check size={16} className="inline-block align-[-0.15em]" /> תשובה: <Rich>{children}</Rich></div>;
 }
 
 function shuffleStable(arr, seed) {
@@ -57,7 +68,7 @@ function Section({ section, number, showAnswers, isTest }) {
           {items.map((it, i) => (
             <li key={i}>
               <div className="font-medium">
-                {it.emoji ? `${it.emoji} ` : ''}
+                {it.icon ? <><ItemIcon name={it.icon} /> </> : null}
                 <Rich>{it.text}</Rich>
                 {isTest && it.points ? <span className="text-sm text-gray-500"> ({it.points} נק׳)</span> : null}
               </div>
@@ -84,7 +95,7 @@ function Section({ section, number, showAnswers, isTest }) {
                   <Rich>{it.text}</Rich>
                   {isTest && it.points ? <span className="text-sm text-gray-500"> ({it.points} נק׳)</span> : null}
                 </span>
-                <span className="whitespace-nowrap text-gray-600">נכון ☐ &nbsp; לא נכון ☐</span>
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-gray-600">נכון <Square size={20} /> <span className="w-3" /> לא נכון <Square size={20} /></span>
               </div>
               <Answer show={showAnswers}>{it.answer}</Answer>
             </li>
@@ -117,7 +128,7 @@ function Section({ section, number, showAnswers, isTest }) {
               {items.map((it, i) => (
                 <tr key={i}>
                   <td className="py-2 pl-4 align-top">
-                    {i + 1}. {it.emoji ? `${it.emoji} ` : ''}
+                    {i + 1}. {it.icon ? <><ItemIcon name={it.icon} /> </> : null}
                     <Rich>{it.text}</Rich>
                   </td>
                   <td className="w-16 py-2 text-center align-top text-gray-400">______</td>
@@ -141,7 +152,7 @@ function Section({ section, number, showAnswers, isTest }) {
           {items.map((it, i) => (
             <li key={i}>
               <div>
-                {it.emoji ? `${it.emoji} ` : ''}
+                {it.icon ? <><ItemIcon name={it.icon} /> </> : null}
                 <Rich>{it.text}</Rich>
                 {isTest && it.points ? <span className="text-sm text-gray-500"> ({it.points} נק׳)</span> : null}
               </div>
@@ -157,7 +168,7 @@ function Section({ section, number, showAnswers, isTest }) {
           {items.map((it, i) => (
             <div key={i}>
               <div>
-                {it.emoji ? `${it.emoji} ` : ''}
+                {it.icon ? <><ItemIcon name={it.icon} /> </> : null}
                 <Rich>{it.text}</Rich>
               </div>
               <div className="mt-2 h-56 rounded-xl border-2 border-dashed border-gray-300" />
@@ -174,7 +185,7 @@ function Section({ section, number, showAnswers, isTest }) {
               <tr key={r}>
                 {row.map((it, i) => (
                   <td key={i} className="w-1/2 border-2 border-dashed border-gray-400 p-4 text-center align-middle" style={{ height: 150 }}>
-                    {it.emoji ? <div className="text-5xl">{it.emoji}</div> : null}
+                    {it.icon ? <ItemIcon name={it.icon} size={56} className="mx-auto block" /> : null}
                     <div className="mt-1 text-xl font-bold"><Rich>{it.text}</Rich></div>
                     {showAnswers && it.answer ? <div className="mt-1 text-base text-gray-600"><Rich>{it.answer}</Rich></div> : null}
                   </td>
@@ -250,7 +261,11 @@ const DocumentView = forwardRef(function DocumentView({ doc, showAnswers = false
         <Section key={i} section={s} number={i + 1} showAnswers={showAnswers} isTest={isTest} />
       ))}
       {showAnswers ? <div className="mt-8 text-center text-sm text-gray-400">— דף תשובות למורה —</div> : null}
-      {doc.kind === 'worksheet' ? <div className="mt-10 text-center text-2xl">⭐ כל הכבוד! ⭐</div> : null}
+      {doc.kind === 'worksheet' ? (
+        <div className="mt-10 flex items-center justify-center gap-3 text-2xl font-bold">
+          <Star className="text-amber-400" fill="currentColor" /> כל הכבוד! <Star className="text-amber-400" fill="currentColor" />
+        </div>
+      ) : null}
     </div>
   );
 });

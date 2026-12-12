@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/Icon';
 import { useState } from 'react';
 import { saveItem } from '@/lib/storage';
 
@@ -17,14 +18,14 @@ export default function VideoStudio({ initial, onRetry }) {
       </div>
       <div className="flex flex-wrap justify-center gap-3">
         <button data-tour="save" className="btn-primary" onClick={save}>
-          {savedId ? '✔ נשמר' : '💾 מעולה, שמרי'}
+          {savedId ? <><Icon name="Check" /> נשמר</> : <><Icon name="Save" /> מעולה, שמרי</>}
         </button>
         <a data-tour="print" className="btn-secondary" href={initial.video} download="סרטון-יד-למורה.mp4">
-          ⬇️ הורדה
+          <Icon name="Download" /> הורדה
         </a>
         {onRetry ? (
           <button data-tour="fix" className="btn-secondary" onClick={onRetry}>
-            ✨ סרטון אחר
+            <Icon name="Sparkles" /> סרטון אחר
           </button>
         ) : null}
       </div>

@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/Icon';
 import { useState } from 'react';
 import Link from 'next/link';
 import Dictation from './Dictation';
@@ -89,8 +90,11 @@ export default function Wizard({ toolId }) {
     return (
       <div>
         <div className="no-print mb-4 flex items-center justify-between">
-          <h1 className="text-2xl font-extrabold">
-            {tool.icon} {tool.title} — מוכן!
+          <h1 className="flex items-center gap-3 text-2xl font-extrabold">
+            <span className={`flex h-11 w-11 items-center justify-center rounded-2xl border-2 ${tool.color}`}>
+              <Icon name={tool.icon} size={24} />
+            </span>
+            {tool.title} — מוכן!
           </h1>
         </div>
         {tool.kind === 'document' ? <DocumentStudio initialDoc={result.doc} onRetry={restart} /> : null}
@@ -103,7 +107,9 @@ export default function Wizard({ toolId }) {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-4 flex items-center gap-3">
-        <span className="text-4xl">{tool.icon}</span>
+        <span className={`flex h-14 w-14 items-center justify-center rounded-2xl border-2 ${tool.color}`}>
+          <Icon name={tool.icon} size={32} />
+        </span>
         <h1 className="text-3xl font-extrabold">{tool.title}</h1>
       </div>
 
@@ -117,7 +123,7 @@ export default function Wizard({ toolId }) {
         </div>
       </div>
 
-      {error ? <div className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-lg text-red-800">⚠️ {error}</div> : null}
+      {error ? <div className="mb-4 flex items-start gap-2 rounded-2xl bg-red-50 px-4 py-3 text-lg text-red-800"><Icon name="TriangleExclamationPoint" /> {error}</div> : null}
 
       <div data-tour="question" className="card p-6 sm:p-8">
         <h2 className="mb-5 text-2xl font-bold">{current.question}</h2>
@@ -131,10 +137,11 @@ export default function Wizard({ toolId }) {
                   set(current.id, o.value);
                 }}
                 onDoubleClick={next}
-                className={`rounded-2xl border-2 px-4 py-4 text-xl font-bold transition ${
+                className={`flex items-center justify-center gap-2 rounded-2xl border-2 px-4 py-4 text-xl font-bold transition ${
                   value === o.value ? 'border-brand-500 bg-orange-50 text-brand-700 shadow' : 'border-gray-200 bg-white hover:border-orange-300'
                 }`}
               >
+                {o.icon ? <Icon name={o.icon} size={26} /> : null}
                 {o.label}
               </button>
             ))}
@@ -155,8 +162,8 @@ export default function Wizard({ toolId }) {
                       on ? 'border-brand-500 bg-orange-50 text-brand-700' : 'border-gray-200 bg-white hover:border-orange-300'
                     }`}
                   >
-                    <span className="text-2xl">{on ? '☑️' : '⬜'}</span>
-                    <span className="text-2xl">{o.icon}</span>
+                    <Icon name={on ? 'SquareCheckBig' : 'Square'} size={26} />
+                    <Icon name={o.icon} size={26} />
                     {o.label}
                   </button>
                 );
@@ -201,15 +208,15 @@ export default function Wizard({ toolId }) {
       <div className="mt-6 flex items-center justify-between gap-3">
         {step > 0 ? (
           <button className="btn-secondary" onClick={() => setStep(step - 1)}>
-            → חזרה
+            <Icon name="ArrowRight" /> חזרה
           </button>
         ) : (
           <Link href="/" className="btn-secondary">
-            → לדף הבית
+            <Icon name="ArrowRight" /> לדף הבית
           </Link>
         )}
         <button data-tour="next" className="btn-primary !px-10 !py-4 !text-xl" onClick={next} disabled={!canNext}>
-          {isLast ? `✨ צרי לי ${tool.title}!` : current.optional && !value ? 'דלגי ←' : 'הבא ←'}
+          {isLast ? <><Icon name="Sparkles" /> צרי לי {tool.title}!</> : <>{current.optional && !value ? 'דלגי' : 'הבא'} <Icon name="ArrowLeft" /></>}
         </button>
       </div>
     </div>

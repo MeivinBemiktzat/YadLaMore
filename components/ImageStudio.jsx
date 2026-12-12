@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/Icon';
 import { useState } from 'react';
 import Loading from './Loading';
 import Dictation from './Dictation';
@@ -34,7 +35,7 @@ export default function ImageStudio({ initial, onRetry }) {
   async function save() {
     const rec = await saveItem({ id: savedId || undefined, type: 'image', title: item.description.slice(0, 50), ...item });
     setSavedId(rec.id);
-    setToast('נשמר בתיקייה שלך 📁');
+    setToast('נשמר בתיקייה שלך');
     setTimeout(() => setToast(''), 2500);
   }
 
@@ -51,30 +52,30 @@ export default function ImageStudio({ initial, onRetry }) {
         <div className="card space-y-3 p-4 lg:sticky lg:top-24">
           <div className="text-lg font-bold">מה עושים עכשיו?</div>
           <button data-tour="save" className="btn-primary w-full" onClick={save} disabled={busy}>
-            {savedId ? '✔ נשמר' : '💾 מעולה, שמרי'}
+            {savedId ? <><Icon name="Check" /> נשמר</> : <><Icon name="Save" /> מעולה, שמרי</>}
           </button>
           <div data-tour="print" className="grid grid-cols-2 gap-2">
             <button className="btn-secondary !px-2 !text-base" onClick={() => downloadDataUrl(item.image, `${safeName(item.description)}.png`)} disabled={busy}>
-              ⬇️ הורדה
+              <Icon name="Download" /> הורדה
             </button>
             <button className="btn-secondary !px-2 !text-base" onClick={printImage} disabled={busy}>
-              🖨️ הדפסה
+              <Icon name="Printer" /> הדפסה
             </button>
           </div>
           <button className="btn-secondary w-full" onClick={() => regenerate()} disabled={busy}>
-            🔄 עוד גרסה
+            <Icon name="RefreshCw" /> עוד גרסה
           </button>
           {onRetry ? (
             <button className="btn-secondary w-full" onClick={onRetry} disabled={busy}>
-              ✨ תמונה חדשה
+              <Icon name="Sparkles" /> תמונה חדשה
             </button>
           ) : null}
         </div>
       </aside>
       <div className="space-y-4">
-        {error ? <div className="rounded-2xl bg-red-50 px-4 py-3 text-red-800">⚠️ {error}</div> : null}
+        {error ? <div className="flex items-start gap-2 rounded-2xl bg-red-50 px-4 py-3 text-red-800"><Icon name="TriangleExclamationPoint" /> {error}</div> : null}
         <div data-tour="fix" className="no-print card space-y-3 p-4">
-          <div className="text-lg font-bold">✏️ רוצה לשנות משהו?</div>
+          <div className="flex items-center gap-2 text-lg font-bold"><Icon name="Pencil" /> רוצה לשנות משהו?</div>
           <div className="flex flex-wrap gap-2">
             {QUICK.map((q) => (
               <button key={q} className="rounded-full border-2 border-orange-200 bg-white px-4 py-1.5 hover:bg-orange-50" onClick={() => regenerate(q)} disabled={busy}>
@@ -105,7 +106,7 @@ export default function ImageStudio({ initial, onRetry }) {
           )}
         </div>
       </div>
-      {toast ? <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-gray-900 px-6 py-3 text-lg text-white shadow-xl">{toast}</div> : null}
+      {toast ? <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-gray-900 px-6 py-3 text-lg text-white shadow-xl"><span className="flex items-center gap-2"><Icon name="CircleCheck" className="text-emerald-400" />{toast}</span></div> : null}
     </div>
   );
 }

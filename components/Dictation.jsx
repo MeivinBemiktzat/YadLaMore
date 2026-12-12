@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/Icon';
 import { useEffect, useRef, useState } from 'react';
 
 /** A microphone button that types what the teacher says (Chrome / Edge). */
@@ -38,7 +39,7 @@ export default function Dictation({ onText }) {
       title="להקליט במקום להקליד"
       aria-label="להקליט במקום להקליד"
     >
-      {on ? '⏹ עצרי' : '🎤 להגיד בקול'}
+      {on ? <><Icon name="CircleStop" /> עצרי</> : <><Icon name="Mic" /> להגיד בקול</>}
     </button>
   );
 }

@@ -5,9 +5,9 @@ import { TOURS } from '@/lib/tours';
 const base = {
   showProgress: true,
   progressText: '{{current}} מתוך {{total}}',
-  nextBtnText: 'הבא ←',
-  prevBtnText: '→ הקודם',
-  doneBtnText: 'הבנתי 👍',
+  nextBtnText: 'הבא',
+  prevBtnText: 'הקודם',
+  doneBtnText: 'הבנתי',
   allowClose: true,
   overlayOpacity: 0.55,
   stagePadding: 8,
@@ -28,7 +28,7 @@ export function highlight(selector, title, text) {
   if (!el) return false;
   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   const d = driver({ ...base, showProgress: false, showButtons: ['close'] });
-  d.highlight({ element: el, popover: { title: title || '👇 כאן', description: text || '', side: 'bottom', align: 'center' } });
+  d.highlight({ element: el, popover: { title: title || 'כאן', description: text || '', side: 'bottom', align: 'center' } });
   setTimeout(() => d.destroy(), 8000);
   return true;
 }
