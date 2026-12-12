@@ -1,10 +1,28 @@
-import { hasApiKey, modelStatus } from '@/lib/server/gemini';
+import { getClient, hasApiKey, modelStatus, withModel, shortError } from '@/lib/server/gemini';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
-// Health check for the site owner: is the key set, and which models were picked.
-export async function GET() {
+// Health check for the site owner.
+//   /api/status          — is the key set, which models are candidates
+//   /api/status?test=1   — also runs one tiny text request and reports the result
+export async function GET(req) {
   if (!hasApiKey()) return Response.json({ ok: false, key: false });
-  return Response.json({ ok: true, key: true, models: await modelStatus() });
+  const out = { ok: true, key: true, ...(await modelStatus()) };
+  if (new URL(req.url).searchParams.get('test')) {
+    try {
+      const ai = getClient();
+      let used = null;
+      const res = await withModel('text', (model) => {
+        used = model;
+        return ai.models.generateContent({ model, contents: 'ענו במילה אחת: שלום' });
+      });
+      out.test = { ok: true, model: used, reply: (res.text || '').slice(0, 50) };
+    } catch (e) {
+      out.ok = false;
+      out.test = { ok: false, error: shortError(e) };
+    }
+  }
+  return Response.json(out);
 }

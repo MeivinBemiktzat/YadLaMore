@@ -44,6 +44,7 @@ export default function LiveAssistant() {
   const speakingRef = useRef(false);
   const answersRef = useRef(false);
   const reconnectsRef = useRef(0);
+  const modelRef = useRef(null);
 
   workspaceRef.current = workspace;
   answersRef.current = showAnswers;
@@ -239,45 +240,115 @@ export default function LiveAssistant() {
 
   // ---------------------------------------------------------------- session
 
+  // Opens one Live session and waits for the server to accept the setup.
+  // Resolves { session } on success, or { reason } if the server closed it first.
+  function tryConnect(token, model, voice) {
+    return new Promise((resolve) => {
+      let accepted = false;
+      let settled = false;
+      const done = (v) => {
+        if (!settled) {
+          settled = true;
+          resolve(v);
+        }
+      };
+      const ai = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: 'v1alpha' } });
+      const config = {
+        responseModalities: [Modality.AUDIO],
+        systemInstruction: SYSTEM_PROMPT,
+        tools: [{ functionDeclarations: FUNCTIONS }],
+        inputAudioTranscription: {},
+        outputAudioTranscription: {},
+        contextWindowCompression: { slidingWindow: {} },
+        sessionResumption: handleRef.current ? { handle: handleRef.current } : {},
+      };
+      if (voice) config.speechConfig = { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } };
+      let session = null;
+      const timer = setTimeout(() => {
+        try {
+          session?.close();
+        } catch {}
+        done({ reason: 'timeout' });
+      }, 15000);
+      ai.live
+        .connect({
+          model,
+          config,
+          callbacks: {
+            onmessage: (msg) => {
+              if (!accepted) {
+                accepted = true;
+                clearTimeout(timer);
+                // session is set by now: messages only arrive after connect() resolves.
+                done({ session });
+              }
+              if (!msg.setupComplete) onMessage(msg);
+            },
+            onerror: (e) => {
+              console.error('live error', e);
+              if (!accepted) {
+                clearTimeout(timer);
+                done({ reason: e?.message || 'error' });
+              } else setError('החיבור לעוזרת נפל. לחצי שוב על הכפתור כדי להתחבר מחדש.');
+            },
+            onclose: (e) => {
+              if (!accepted) {
+                clearTimeout(timer);
+                done({ reason: `${e?.code || ''} ${e?.reason || ''}`.trim() || 'closed' });
+                return;
+              }
+              onSessionClosed(e);
+            },
+          },
+        })
+        .then((s) => {
+          session = s;
+        })
+        .catch((e) => {
+          clearTimeout(timer);
+          done({ reason: e?.message || 'connect failed' });
+        });
+    });
+  }
+
+  function onSessionClosed(e) {
+    sessionRef.current = null;
+    if (closingRef.current) return;
+    // Server asked us to move on (time limit) — resume quietly with the saved handle.
+    if (handleRef.current && reconnectsRef.current < 3) {
+      reconnectsRef.current += 1;
+      connect(true).catch(() => fail('החיבור נותק. לחצי על הכפתור כדי להמשיך.'));
+    } else {
+      fail(e?.reason ? `החיבור נסגר: ${e.reason}` : 'החיבור נסגר. לחצי על הכפתור כדי להתחיל שוב.');
+    }
+  }
+
   async function connect(isResume = false) {
     setStatus('connecting');
     setError('');
-    const { token, model, voice } = await api.liveToken();
-    const ai = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: 'v1alpha' } });
-    const config = {
-      responseModalities: [Modality.AUDIO],
-      systemInstruction: SYSTEM_PROMPT,
-      tools: [{ functionDeclarations: FUNCTIONS }],
-      inputAudioTranscription: {},
-      outputAudioTranscription: {},
-      contextWindowCompression: { slidingWindow: {} },
-      sessionResumption: handleRef.current ? { handle: handleRef.current } : {},
-    };
-    if (voice) config.speechConfig = { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } };
-
-    const session = await ai.live.connect({
-      model,
-      config,
-      callbacks: {
-        onopen: () => {},
-        onmessage: onMessage,
-        onerror: (e) => {
-          console.error('live error', e);
-          setError('החיבור לעוזרת נפל. לחצי שוב על הכפתור כדי להתחבר מחדש.');
-        },
-        onclose: (e) => {
-          sessionRef.current = null;
-          if (closingRef.current) return;
-          // Server asked us to move on (time limit) — resume quietly with the saved handle.
-          if (handleRef.current && reconnectsRef.current < 3) {
-            reconnectsRef.current += 1;
-            connect(true).catch(() => fail('החיבור נותק. לחצי על הכפתור כדי להמשיך.'));
-          } else {
-            fail(e?.reason ? `החיבור נסגר: ${e.reason}` : 'החיבור נסגר. לחצי על הכפתור כדי להתחיל שוב.');
-          }
-        },
-      },
-    });
+    const { token, models, voice } = await api.liveToken();
+    // The model that worked last time goes first.
+    const order = modelRef.current ? [modelRef.current, ...models.filter((m) => m !== modelRef.current)] : models;
+    let session = null;
+    let lastReason = '';
+    for (const model of order) {
+      const r = await tryConnect(token, model, voice);
+      if (r.session) {
+        session = r.session;
+        modelRef.current = model;
+        break;
+      }
+      lastReason = r.reason || '';
+      console.warn(`live model ${model} failed:`, lastReason);
+      if (!/not found|not supported|unsupported|does not exist|invalid model|1008/i.test(lastReason)) break;
+    }
+    if (!session) {
+      throw new Error(
+        /not found|not supported|unsupported/i.test(lastReason)
+          ? 'העוזרת הקולית עדיין לא זמינה במפתח של האתר. אפשר בינתיים להשתמש בכלים שבדף הבית.'
+          : 'לא הצלחתי להתחבר לעוזרת. נסי שוב בעוד רגע.',
+      );
+    }
     sessionRef.current = session;
     setStatus('listening');
 
