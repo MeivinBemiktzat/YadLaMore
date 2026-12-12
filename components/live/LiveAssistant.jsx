@@ -5,7 +5,7 @@ import { GoogleGenAI, Modality } from '@google/genai';
 import DocumentView from '../DocumentView';
 import Loading from '../Loading';
 import { MicRecorder, AudioPlayer } from './audio';
-import { SYSTEM_PROMPT, FUNCTIONS, TARGETS, docToText } from './agent';
+import { SYSTEM_PROMPT, FUNCTIONS, TARGETS, docToText, isBackgroundTool } from './agent';
 import { highlight, startTour } from '../tour';
 import { api } from '@/lib/api';
 import { saveItem, unstash } from '@/lib/storage';
@@ -135,6 +135,7 @@ export default function LiveAssistant() {
           description: args.description || doc.imagePrompt || `Header illustration about: ${doc.meta?.topic || doc.title}`,
           style: 'illustration',
           aspect: '16:9',
+          fast: true,
         });
         setWorkspace({ type: 'document', doc: { ...doc, image } });
         return { shown_on_screen: true };
@@ -218,23 +219,31 @@ export default function LiveAssistant() {
     add_image_to_document: 'מציירת איור לדף…',
   };
 
-  async function onToolCall(calls) {
-    const responses = [];
+  const runningRef = useRef(0);
+
+  // All calls run at once; each answers as soon as it is done (as in Google's
+  // Live API example). Background tools get scheduling WHEN_IDLE so the
+  // assistant reports the result when it finishes its current sentence.
+  function onToolCall(calls) {
     for (const call of calls) {
+      runningRef.current += 1;
       if (TOOL_LABELS[call.name]) setBusy(TOOL_LABELS[call.name]);
-      let response;
-      try {
-        response = await runTool(call.name, call.args || {});
-      } catch (e) {
-        response = { error: e.message };
-      }
-      responses.push({ id: call.id, name: call.name, response });
-    }
-    setBusy(null);
-    try {
-      sessionRef.current?.sendToolResponse({ functionResponses: responses });
-    } catch (e) {
-      console.error(e);
+      (async () => {
+        let response;
+        try {
+          response = await runTool(call.name, call.args || {});
+        } catch (e) {
+          response = { error: e.message };
+        }
+        if (isBackgroundTool(call.name)) response = { ...response, scheduling: 'WHEN_IDLE' };
+        runningRef.current -= 1;
+        if (!runningRef.current) setBusy(null);
+        try {
+          sessionRef.current?.sendToolResponse({ functionResponses: [{ id: call.id, name: call.name, response }] });
+        } catch (e) {
+          console.error(e);
+        }
+      })();
     }
   }
 
@@ -252,14 +261,15 @@ export default function LiveAssistant() {
           resolve(v);
         }
       };
-      const ai = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: 'v1alpha' } });
+      const ai = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: 'v1beta' } });
       const config = {
         responseModalities: [Modality.AUDIO],
         systemInstruction: SYSTEM_PROMPT,
         tools: [{ functionDeclarations: FUNCTIONS }],
         inputAudioTranscription: {},
         outputAudioTranscription: {},
-        contextWindowCompression: { slidingWindow: {} },
+        // As in the Live API quickstart: keep long conversations inside the context window.
+        contextWindowCompression: { triggerTokens: 25600, slidingWindow: { targetTokens: 12800 } },
         sessionResumption: handleRef.current ? { handle: handleRef.current } : {},
       };
       if (voice) config.speechConfig = { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } };
@@ -382,6 +392,7 @@ export default function LiveAssistant() {
       if (sc.outputTranscription?.text) addText('ai', sc.outputTranscription.text);
       if (sc.turnComplete || sc.generationComplete) closeBubbles();
     }
+    if (msg.toolCallCancellation?.ids?.length) setBusy(null);
     if (msg.toolCall?.functionCalls?.length) {
       closeBubbles();
       onToolCall(msg.toolCall.functionCalls);

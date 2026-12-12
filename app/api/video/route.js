@@ -2,7 +2,8 @@ import { startVideo, videoStatus } from '@/lib/server/media';
 import { errorResponse, rateLimit } from '@/lib/server/gemini';
 
 export const runtime = 'nodejs';
-export const maxDuration = 30;
+// Up to 300s: if background mode is refused the video is awaited inline.
+export const maxDuration = 300;
 
 // POST starts a video, GET ?op=... reports progress.
 export async function POST(req) {

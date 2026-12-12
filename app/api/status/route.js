@@ -16,9 +16,9 @@ export async function GET(req) {
       let used = null;
       const res = await withModel('text', (model) => {
         used = model;
-        return ai.models.generateContent({ model, contents: 'ענו במילה אחת: שלום' });
+        return ai.interactions.create({ model, input: 'ענו במילה אחת: שלום', store: false });
       });
-      out.test = { ok: true, model: used, reply: (res.text || '').slice(0, 50) };
+      out.test = { ok: true, model: used, reply: (res.output_text || '').slice(0, 50) };
     } catch (e) {
       out.ok = false;
       out.test = { ok: false, error: shortError(e) };

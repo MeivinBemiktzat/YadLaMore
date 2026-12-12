@@ -7,8 +7,8 @@ export const maxDuration = 60;
 // Streams the finished video so the API key never reaches the browser.
 export async function GET(req) {
   try {
-    const uri = new URL(req.url).searchParams.get('uri');
-    const res = await fetchVideoFile(uri);
+    const q = new URL(req.url).searchParams;
+    const res = await fetchVideoFile(q.get('ref') || q.get('uri'));
     return new Response(res.body, {
       headers: {
         'Content-Type': res.headers.get('content-type') || 'video/mp4',

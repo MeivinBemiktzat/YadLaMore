@@ -18,12 +18,16 @@
 אם המפתח מורשה לקרוא את רשימת המודלים של גוגל, נוספים לרשימה גם המודלים החדשים ביותר שמופיעים שם.
 אפשר לקבוע מודל ידנית במשתני סביבה (ראו `.env.example`):
 
-| משתנה | למה |
-|-------|-----|
-| `GEMINI_TEXT_MODEL` | דפי עבודה, מבחנים, תיקונים ובדיקות |
-| `GEMINI_IMAGE_MODEL` | תמונות ודפי צביעה |
-| `GEMINI_VIDEO_MODEL` | סרטונים (Veo) |
-| `GEMINI_LIVE_MODEL` | העוזרת הקולית |
+| משתנה | למה | ברירת מחדל (לפי התיעוד של Gemini API) |
+|-------|-----|------|
+| `GEMINI_TEXT_MODEL` | דפי עבודה, מבחנים, תיקונים ובדיקות | `gemini-3.5-flash-lite` |
+| `GEMINI_IMAGE_MODEL` | תמונות ודפי צביעה | `gemini-3.1-flash-image` |
+| `GEMINI_IMAGE_FAST_MODEL` | איור מהיר בראש דף | `gemini-3.1-flash-lite-image` |
+| `GEMINI_VIDEO_MODEL` | סרטונים (Veo הוצא משימוש, הוחלף ב‑Omni) | `gemini-omni-1.2-flash` |
+| `GEMINI_LIVE_MODEL` | העוזרת הקולית | `gemini-3.8-live` |
+
+טקסט, תמונות וסרטונים עוברים דרך Interactions API (`client.interactions.create`),
+והעוזרת הקולית דרך Live API עם טוקן זמני ב‑`v1beta` — כמו בדוגמאות הרשמיות של גוגל.
 | `GEMINI_LIVE_VOICE` | שם קול לעוזרת (לא חובה) |
 
 ## פיתוח מקומי

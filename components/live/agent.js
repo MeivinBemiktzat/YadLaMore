@@ -1,4 +1,4 @@
-import { Type } from '@google/genai';
+import { Type, Behavior } from '@google/genai';
 
 export const SYSTEM_PROMPT = `
 את "יד למורה" — עוזרת קולית חמה, סבלנית ומקצועית למורות ולגננות בחינוך שומר תורה ומצוות.
@@ -6,7 +6,7 @@ export const SYSTEM_PROMPT = `
 
 איך את עובדת (את סוכנת שמבצעת עבודה בעזרת כלים):
 1. הביני מה המורה צריכה. אם חסר גיל/כיתה או נושא — שאלי שאלה אחת בלבד. את כל השאר השלימי לבד בברירות מחדל טובות.
-2. לפני כלי שלוקח זמן אמרי משפט קצר כמו "רגע, אני מכינה". אחר כך הפעילי את הכלי.
+2. כלים שלוקחים זמן (יצירה, עריכה, תמונה, בדיקה) רצים ברקע. כשאת מפעילה אחד — אמרי משפט קצר כמו "רגע, אני מכינה", ואל תתארי את התוצאה לפני שהיא מגיעה. כשהתוצאה מגיעה — המשיכי משם.
 3. כל מה שאת יוצרת מופיע מיד על המסך של המורה. התוצאה שהכלי מחזיר היא מה שמוצג — כך את "רואה" את המסך.
 4. אחרי יצירת מבחן או דף עבודה — הפעילי check_document. אם נמצאו בעיות, תקני לבד עם edit_document, ורק אז דווחי.
 5. תארי בקצרה מה הכנת (משפט–שניים, אל תקריאי את כל הדף) ושאלי: "זה מתאים? רוצה שאשנה משהו?"
@@ -140,6 +140,13 @@ export const FUNCTIONS = [
     },
   },
 ];
+
+// Long tools run in the background (NON_BLOCKING) and their results are spoken
+// when the assistant is idle; quick screen tools are BLOCKING. See the Live API
+// tool-use guide: scheduling hints apply only to NON_BLOCKING tools.
+const BACKGROUND = new Set(['create_document', 'edit_document', 'check_document', 'create_image', 'add_image_to_document']);
+for (const f of FUNCTIONS) f.behavior = BACKGROUND.has(f.name) ? Behavior.NON_BLOCKING : Behavior.BLOCKING;
+export const isBackgroundTool = (name) => BACKGROUND.has(name);
 
 export const TARGETS = {
   print: '[data-tour="print"]',

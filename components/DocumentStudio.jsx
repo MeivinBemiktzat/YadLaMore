@@ -58,7 +58,7 @@ export default function DocumentStudio({ initialDoc, savedId, onRetry }) {
   const addImage = () =>
     run('מציירת איור לדף…', async () => {
       const prompt = doc.imagePrompt || `Header illustration for a school worksheet about: ${doc.meta?.topic || doc.title}`;
-      const image = await api.image({ description: prompt, style: 'illustration', aspect: '16:9' });
+      const image = await api.image({ description: prompt, style: 'illustration', aspect: '16:9', fast: true });
       setDoc((d) => ({ ...d, image }));
     });
 
