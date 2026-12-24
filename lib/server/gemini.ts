@@ -19,6 +19,19 @@ export function errorStatus(error: unknown): number {
   return Number.isFinite(status) ? status : 0;
 }
 
+/** Hebrew explanation when Google refuses the key itself; null for other errors. */
+export function keyProblem(error: unknown): SiteError | null {
+  const status = errorStatus(error);
+  const message = error instanceof Error ? error.message : String(error);
+  if (status === 401 || /api key not valid|API_KEY_INVALID/i.test(message)) {
+    return new SiteError('מפתח ה־AI של האתר לא תקין. מנהל האתר צריך להחליף אותו.', 503);
+  }
+  if (status === 403) {
+    return new SiteError('גוגל דוחה את מפתח ה־AI של האתר (אין לו הרשאה). מנהל האתר צריך להחליף אותו.', 503);
+  }
+  return null;
+}
+
 const lastGood = new Map<Job, string>();
 
 /**
@@ -43,9 +56,9 @@ export async function withModel<T>(job: Job, call: (model: string) => Promise<T>
       const status = errorStatus(error);
       const message = error instanceof Error ? error.message : String(error);
       console.error(`[gemini:${job}] ${model} -> ${status || 'error'}: ${message.slice(0, 400)}`);
-      if (/api key not valid|API_KEY_INVALID/i.test(message) || status === 401) {
-        throw new SiteError('מפתח ה־AI של האתר לא תקין. מנהל האתר צריך לעדכן אותו.', 503);
-      }
+      // A 403 can be about one model only, so the others still get a chance.
+      const problem = status === 403 ? null : keyProblem(error);
+      if (problem) throw problem;
       if (status === 429) sawQuota = true;
       if (good === model) lastGood.delete(job);
     }
@@ -58,7 +71,7 @@ export async function withModel<T>(job: Job, call: (model: string) => Promise<T>
       429,
     );
   }
-  throw lastError;
+  throw keyProblem(lastError) ?? lastError;
 }
 
 /** One structured answer from a text model. */

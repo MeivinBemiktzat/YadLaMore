@@ -2,7 +2,7 @@ import 'server-only';
 import { Behavior, Modality, Type, type FunctionDeclaration, type LiveConnectConfig } from '@google/genai';
 import { POINTABLE } from '../agent-tools';
 import { GRADES } from '../tools';
-import { gemini } from './gemini';
+import { gemini, keyProblem } from './gemini';
 import { modelsFor } from './models';
 import { HOUSE_RULES } from './prompts';
 
@@ -180,6 +180,9 @@ export async function createLiveToken(attempt: number) {
       // Lock exactly the fields above; the browser may still ask to resume.
       lockAdditionalFields: [],
     },
+  }).catch((error: unknown) => {
+    console.error('[gemini:live] token:', error);
+    throw keyProblem(error) ?? error;
   });
   if (!token.name) throw new Error('no live token');
   return { token: token.name, model, maxMinutes: MAX_MINUTES, hasNext: index < models.length - 1 };
