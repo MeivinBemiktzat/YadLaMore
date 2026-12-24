@@ -1,60 +1,148 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
+/* The look is a school notebook: white page, pale blue rules, one red margin
+   line, ink-blue writing, a yellow marker, and a green chalkboard for the voice. */
 @theme {
-  --font-sans: var(--font-heebo), Arial, sans-serif;
-  --color-brand-50: #fff7ed;
-  --color-brand-100: #ffedd5;
-  --color-brand-500: #f97316;
-  --color-brand-600: #ea580c;
-  --color-brand-700: #c2410c;
-  --color-ink: #1f2937;
+  --color-paper: #ffffff;
+  --color-desk: #eaeff7;
+  --color-rule: #c9d6ea;
+  --color-ink: #1c2a4a;
+  --color-ink-soft: #4a5876;
+  --color-margin: #d6323f;
+  --color-marker: #ffdc4a;
+  --color-board: #1d5c4b;
+  --color-board-deep: #15463a;
+  --font-display: 'Suez One', 'Assistant Variable', serif;
+  --font-body: 'Assistant Variable', 'Assistant', Arial, sans-serif;
+  --font-story: 'Frank Ruhl Libre', 'David', serif;
 }
 
-html { font-size: 18px; }
-body { background: #fffdf8; color: var(--color-ink); }
-
-/* Big, obvious focus for keyboard users. */
-:focus-visible { outline: 3px solid var(--color-brand-500); outline-offset: 3px; border-radius: 12px; }
-
-@utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-lg font-bold transition active:scale-[.98] disabled:opacity-50 disabled:cursor-not-allowed;
+@layer base {
+  html { font-size: 18px; -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--color-desk);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    min-height: 100dvh;
+  }
+  button, a { touch-action: manipulation; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.5; }
+  :focus-visible { outline: 3px solid var(--color-margin); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3 { text-wrap: balance; }
 }
-@utility btn-primary { @apply btn bg-brand-500 text-white shadow-md hover:bg-brand-600; }
-@utility btn-secondary { @apply btn bg-white text-ink border-2 border-gray-200 hover:border-brand-500; }
-@utility btn-soft { @apply btn bg-brand-100 text-brand-700 hover:bg-brand-50 border-2 border-brand-100; }
 
-@utility card { @apply rounded-3xl bg-white border border-gray-100 shadow-sm; }
+@layer components {
+  .notebook {
+    background-color: var(--color-paper);
+    background-image:
+      linear-gradient(to left, transparent 2.6rem, var(--color-margin) 2.6rem, var(--color-margin) calc(2.6rem + 2px), transparent calc(2.6rem + 2px)),
+      repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), var(--color-rule) calc(2rem - 1px) 2rem);
+    padding-inline-start: 3.5rem;
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgb(28 42 74 / 0.12), 0 12px 32px -16px rgb(28 42 74 / 0.35);
+  }
+  @media (width >= 48rem) {
+    .notebook {
+      background-image:
+        linear-gradient(to left, transparent 5rem, var(--color-margin) 5rem, var(--color-margin) calc(5rem + 2px), transparent calc(5rem + 2px)),
+        repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), var(--color-rule) calc(2rem - 1px) 2rem);
+      padding-inline-start: 7rem;
+    }
+  }
 
-/* The printable A4 page. */
-.paper {
-  @apply bg-white mx-auto shadow-lg rounded-md;
-  width: 100%;
-  max-width: 820px;
-  padding: 48px 56px;
-  font-size: 17px;
-  line-height: 1.7;
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 3rem; padding: 0.5rem 1.15rem;
+    border-radius: 10px; border: 2px solid var(--color-ink);
+    background: var(--color-paper); color: var(--color-ink);
+    font-weight: 700; line-height: 1.2; text-align: center;
+    transition: background-color 0.15s, transform 0.1s;
+  }
+  .btn:hover:not(:disabled) { background: var(--color-desk); }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn svg { flex: none; }
+  .btn-main { background: var(--color-ink); color: white; }
+  .btn-main:hover:not(:disabled) { background: #2b3d68; }
+  .btn-quiet { border-color: transparent; background: transparent; }
+
+  .tile {
+    display: flex; flex-direction: column; width: 100%; height: 100%;
+    background: var(--color-paper); border: 2px solid var(--color-ink); border-radius: 14px;
+    overflow: hidden; transition: transform 0.18s, box-shadow 0.18s;
+  }
+  .tile:hover { transform: translateY(-4px); box-shadow: 0 6px 0 var(--color-ink); }
+
+  .choice {
+    display: flex; flex-direction: column; justify-content: center;
+    min-height: 4.5rem; padding: 0.75rem 1.1rem; text-align: start;
+    background: var(--color-paper); border: 2px solid var(--color-ink); border-radius: 12px;
+    transition: background-color 0.15s;
+  }
+  .choice:hover, .choice[aria-pressed='true'] { background: var(--color-marker); }
+
+  .field {
+    width: 100%; padding: 0.8rem 1rem; border: 2px solid var(--color-ink); border-radius: 12px;
+    background: var(--color-paper); font-size: 1.1rem; resize: vertical;
+  }
+  .field::placeholder { color: #66728c; }
+
+  .marker { background: linear-gradient(to top, transparent 0.1em, var(--color-marker) 0.1em 0.5em, transparent 0.5em); }
+
+  .editable { border-radius: 4px; cursor: text; transition: background-color 0.15s; }
+  .editable:hover { background: #fff4bf; }
+  .editable:focus { background: #fff4bf; outline: 2px solid var(--color-ink); outline-offset: 2px; }
+
+  .sheet-ink { color: var(--color-ink); font-family: var(--font-body); }
+  .measure { position: absolute; inset-block-start: 0; visibility: hidden; height: 0; overflow: hidden; pointer-events: none; }
+  .sheet-fit { position: relative; margin-inline: auto; }
+  .sheet-pages { display: flex; flex-direction: column; transform-origin: top right; }
+  .sheet-page {
+    position: relative; flex: none; overflow: hidden; background: white;
+    box-shadow: 0 1px 2px rgb(28 42 74 / 0.15), 0 14px 30px -18px rgb(28 42 74 / 0.5);
+  }
+  .print-only { position: absolute; top: 0; right: -9999px; width: 794px; pointer-events: none; }
+  .sheet-number { position: absolute; bottom: 18px; inset-inline: 0; text-align: center; font-size: 13px; }
+
+  .writing { background: linear-gradient(90deg, transparent, var(--color-marker), transparent) 0 0 / 60% 100% no-repeat; animation: write 1.8s linear infinite; }
+  @keyframes write { from { background-position: 180% 0; } to { background-position: -80% 0; } }
+
+  .voice-ring { transition: transform 0.12s linear; transform: scale(calc(1 + var(--level, 0) * 0.5)); }
 }
-.paper h1 { @apply text-3xl font-extrabold text-center; }
-.paper h2 { @apply text-xl font-bold mt-7 mb-3 pb-1 border-b-2 border-gray-200; }
-.paper .line { border-bottom: 1.5px solid #9ca3af; height: 2.1em; }
 
-/* driver.js — RTL and bigger text. */
-.driver-popover { direction: rtl; font-family: var(--font-sans); max-width: 340px; border-radius: 18px; }
-.driver-popover-title { font-size: 1.15rem !important; font-weight: 800 !important; }
-.driver-popover-description { font-size: 1rem !important; line-height: 1.6; }
-.driver-popover-footer button { font-size: .95rem !important; padding: 6px 14px !important; border-radius: 10px !important; text-shadow: none !important; }
-.driver-popover-navigation-btns { gap: 6px; }
+/* driver.js popovers in the site's own voice */
+.driver-popover {
+  direction: rtl; font-family: var(--font-body) !important; border: 2px solid var(--color-ink);
+  border-radius: 12px !important; color: var(--color-ink) !important; max-width: 340px !important; padding: 18px !important;
+}
+.driver-popover * { font-family: inherit !important; }
+.driver-popover-title { font-family: var(--font-display) !important; font-weight: 400 !important; font-size: 22px !important; }
+.driver-popover-description { font-size: 18px !important; line-height: 1.45 !important; }
+.driver-popover-footer button {
+  font-size: 17px !important; font-weight: 700; padding: 8px 14px !important; border: 2px solid var(--color-ink) !important;
+  border-radius: 8px !important; text-shadow: none !important; background: white !important; color: var(--color-ink) !important;
+}
+.driver-popover-footer .driver-popover-next-btn { background: var(--color-ink) !important; color: white !important; }
+.driver-popover-progress-text { font-size: 15px !important; color: var(--color-ink-soft) !important; }
+.driver-popover-close-btn { inset-inline-end: 4px !important; right: auto !important; left: 4px !important; }
 
-@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(249,115,22,.55);} 100% { box-shadow: 0 0 0 28px rgba(249,115,22,0);} }
-.pulse-ring { animation: pulse-ring 1.6s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
 
+@page { size: A4; margin: 0; }
 @media print {
-  @page { size: A4; margin: 14mm; }
-  html, body { background: #fff !important; font-size: 14px; }
-  .no-print, header, footer, nav { display: none !important; }
-  .print-area { display: block !important; }
-  .print-block { display: block !important; }
-  .paper { box-shadow: none !important; padding: 0 !important; max-width: none; border-radius: 0; }
-  .paper section { break-inside: avoid; }
-  .cards-grid > div { break-inside: avoid; }
+  html, body { background: white !important; }
+  body * { visibility: hidden; }
+  .sheet-pages, .sheet-pages * { visibility: visible; }
+  .measure, .no-print { display: none !important; }
+  /* Everything between <body> and the pages collapses, so only paper prints. */
+  .print-path { display: block !important; position: static !important; padding: 0 !important; margin: 0 !important; border: 0 !important; max-width: none !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
+  .sheet-frame, .sheet-fit { height: auto !important; margin: 0 !important; }
+  .sheet-pages { display: block !important; transform: none !important; width: 210mm !important; }
+  .print-only { position: static !important; }
+  .sheet-page { width: 210mm !important; height: 296.8mm !important; box-shadow: none !important; break-after: page; break-inside: avoid; }
+  .sheet-page:last-child { break-after: auto; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
